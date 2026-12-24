@@ -1064,9 +1064,10 @@ function renderDashboard() {
   data.forEach(p => {
     if (!p.items || !p.items.length) return;
     p.items.forEach(it => {
-      const key = itemStatKey(it);
-      if (!itemTotals[key]) itemTotals[key] = { qty:0, unit:it.unit, actualQty:0 };
+      const key = it.type === 'other' ? '其他' : it.label;
+      if (!itemTotals[key]) itemTotals[key] = { qty:0, unit:it.unit, actualQty:0, count:0 };
       itemTotals[key].qty += it.qty || 0;
+      itemTotals[key].count++;
       if (it.note && parseInt(it.note)) {
         itemTotals[key].actualQty += (it.qty||0) * parseInt(it.note);
       }
@@ -1078,7 +1079,7 @@ function renderDashboard() {
       const sub = stat.actualQty ? `<span style="font-size:0.68rem;color:#aaa;display:block">實際 ${stat.actualQty} 張</span>` : '';
       return `<div class="stat-pill" style="flex-direction:column;align-items:flex-start;gap:0.1rem">
         <span class="stat-pill-label">${label}</span>
-        <span class="stat-pill-val">${stat.qty} ${label.startsWith('其他 · ') ? '' : stat.unit} ${sub}</span>
+        <span class="stat-pill-val">${label === '其他' ? stat.count + ' 項' : stat.qty + ' ' + stat.unit} ${sub}</span>
       </div>`;
     }).join('');
   } else {
